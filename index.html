@@ -1,0 +1,2503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CraveBite — Online Food Ordering System (V1 · COD)</title>
+  <style>
+    :root {
+      --burgundy: #7A1C24;
+      --burgundy-dark: #561016;
+      --burgundy-soft: #9A2B35;
+      --cream: #FDF8F5;
+      --cream-2: #F7EFE9;
+      --surface: #FFFFFF;
+      --ink: #1E1B18;
+      --muted: #5C534E;
+      --border: #E6D9D0;
+      --amber: #D97706;
+      --amber-light: #FEF3C7;
+      --ok-bg: #ECFDF5;
+      --ok-text: #065F46;
+      --err-bg: #FEF2F2;
+      --err-text: #991B1B;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--cream);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .container-wide {
+      width: 100%;
+      max-width: 1280px;
+      margin-left: auto;
+      margin-right: auto;
+      padding-left: 16px;
+      padding-right: 16px;
+    }
+
+    @media (min-width: 640px) {
+      .container-wide {
+        padding-left: 24px;
+        padding-right: 24px;
+      }
+    }
+
+    .flex { display: flex; }
+    .flex-col { flex-direction: column; }
+    .flex-wrap { flex-wrap: wrap; }
+    .items-center { align-items: center; }
+    .items-start { align-items: flex-start; }
+    .justify-between { justify-content: space-between; }
+    .justify-center { justify-content: center; }
+    .gap-1 { gap: 4px; }
+    .gap-1\.5 { gap: 6px; }
+    .gap-2 { gap: 8px; }
+    .gap-2\.5 { gap: 10px; }
+    .gap-3 { gap: 12px; }
+    .gap-4 { gap: 16px; }
+    .gap-6 { gap: 24px; }
+    .space-y-1\.5 > * + * { margin-top: 6px; }
+    .space-y-2 > * + * { margin-top: 8px; }
+    .space-y-3 > * + * { margin-top: 12px; }
+    .space-y-4 > * + * { margin-top: 16px; }
+    .space-y-5 > * + * { margin-top: 20px; }
+    .space-y-6 > * + * { margin-top: 24px; }
+    .flex-1 { flex: 1 1 0%; }
+    .shrink-0 { flex-shrink: 0; }
+    .min-w-0 { min-width: 0; }
+    .w-full { width: 100%; }
+
+    .grid { display: grid; }
+    .grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+
+    @media (min-width: 640px) {
+      .sm\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .sm\:flex-row { flex-direction: row; }
+      .sm\:p-6 { padding: 24px; }
+      .sm\:p-8 { padding: 32px; }
+    }
+
+    @media (min-width: 768px) {
+      .md\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .md\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
+    @media (min-width: 1024px) {
+      .lg\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .lg\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .lg\:col-span-2 { grid-column: span 2 / span 2; }
+      .lg\:col-span-8 { grid-column: span 8 / span 8; }
+      .lg\:col-span-4 { grid-column: span 4 / span 4; }
+      .lg\:grid-cols-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+      .lg\:sticky { position: sticky; top: 84px; }
+    }
+
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 2px 10px rgba(86, 16, 22, 0.05);
+    }
+
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--burgundy), var(--burgundy-dark));
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 18px;
+      box-shadow: 0 4px 10px rgba(122, 28, 36, 0.25);
+    }
+
+    .nav-pill {
+      padding: 8px 13px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .nav-pill:hover {
+      background: var(--cream-2);
+      color: var(--burgundy-dark);
+    }
+
+    .nav-pill.active {
+      background: var(--burgundy);
+      color: #FFFFFF;
+      box-shadow: 0 3px 10px rgba(122, 28, 36, 0.22);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 4px 16px rgba(30, 27, 24, 0.04);
+    }
+
+    .card-soft {
+      background: var(--cream);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    .hero-panel {
+      background: linear-gradient(125deg, var(--burgundy-dark) 0%, var(--burgundy) 55%, var(--burgundy-soft) 100%);
+      color: #FFFFFF;
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 12px 28px rgba(86, 16, 22, 0.22);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+      align-items: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    @media (min-width: 1024px) {
+      .hero-grid {
+        grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.95fr);
+        gap: 28px;
+      }
+    }
+
+    .hero-showcase-card {
+      background: rgba(255, 250, 246, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 18px;
+      padding: 14px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 14px 30px rgba(38, 6, 9, 0.28);
+    }
+
+    .hero-showcase-caption {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 10px;
+      padding: 0 4px;
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: 11px;
+      font-size: 13px;
+      font-weight: 700;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-decoration: none;
+    }
+
+    .btn:active {
+      transform: scale(0.99);
+    }
+
+    .btn-primary {
+      background: var(--burgundy);
+      color: #FFFFFF;
+    }
+
+    .btn-primary:hover {
+      background: var(--burgundy-dark);
+    }
+
+    .btn-amber {
+      background: var(--amber);
+      color: #FFFFFF;
+    }
+
+    .btn-amber:hover {
+      background: #B45309;
+    }
+
+    .btn-secondary {
+      background: var(--cream-2);
+      color: var(--ink);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: #EDE0D6;
+    }
+
+    .btn-outline-rose {
+      background: #FFF5F5;
+      color: var(--burgundy-dark);
+      border-color: #F3C6CB;
+    }
+
+    .btn-outline-rose:hover {
+      background: #FFE4E8;
+    }
+
+    .btn-ghost-light {
+      background: rgba(255, 255, 255, 0.14);
+      color: #FFFFFF;
+      border-color: rgba(255, 255, 255, 0.3);
+    }
+
+    .btn-ghost-light:hover {
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    .input, .select, .textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #D6C5B9;
+      background: #FFFFFF;
+      color: var(--ink);
+      font-size: 13px;
+      font-family: inherit;
+    }
+
+    .input:focus, .select:focus, .textarea:focus {
+      outline: 2px solid rgba(122, 28, 36, 0.25);
+      border-color: var(--burgundy);
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 4px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      border: 1px solid transparent;
+    }
+
+    .badge-in-stock {
+      background: var(--ok-bg);
+      color: var(--ok-text);
+      border-color: #A7F3D0;
+    }
+
+    .badge-out-stock {
+      background: var(--err-bg);
+      color: var(--err-text);
+      border-color: #FECACA;
+    }
+
+    .badge-amber {
+      background: var(--amber-light);
+      color: #92400E;
+      border-color: #FDE68A;
+    }
+
+    .badge-burgundy {
+      background: #FFF1F2;
+      color: var(--burgundy-dark);
+      border-color: #FECDD3;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(15, 23, 42, 0.56);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 560px;
+      background: #FFFFFF;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35);
+      border: 1px solid var(--border);
+    }
+
+    .modal-body-scroll {
+      padding: 20px 24px;
+      max-height: 78vh;
+      overflow-y: auto;
+    }
+
+    .toast-banner {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 60;
+      max-width: 420px;
+      background: var(--burgundy-dark);
+      color: #FFFFFF;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .alert-box {
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .alert-error {
+      background: var(--err-bg);
+      color: var(--err-text);
+      border: 1px solid #FECACA;
+    }
+
+    .alert-success {
+      background: var(--ok-bg);
+      color: var(--ok-text);
+      border: 1px solid #A7F3D0;
+    }
+
+    .alert-info {
+      background: #EFF6FF;
+      color: #1E40AF;
+      border: 1px solid #BFDBFE;
+    }
+
+    .site-footer {
+      margin-top: 48px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 24px 0;
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container-wide flex flex-wrap items-center justify-between gap-3" style="padding-top: 12px; padding-bottom: 12px;">
+      <button type="button" onclick="setView('home')" class="flex items-center gap-2.5" style="background: none; border: none; padding: 0; cursor: pointer; text-align: left;">
+        <span class="brand-mark">CB</span>
+        <div>
+          <span style="display: block; font-size: 17px; font-weight: 800; color: var(--burgundy-dark); letter-spacing: -0.01em;">CraveBite</span>
+          <span style="display: block; font-size: 11px; color: var(--muted); font-weight: 600;">Online Food Ordering · Cash on Delivery (V1)</span>
+        </div>
+      </button>
+
+      <nav id="header-nav" class="flex flex-wrap items-center gap-1.5" aria-label="Main Navigation"></nav>
+
+      <div id="header-account" class="flex items-center gap-2"></div>
+    </div>
+  </header>
+
+  <main id="app" class="container-wide" style="padding-top: 24px; padding-bottom: 24px;"></main>
+
+  <div id="toast" class="toast-banner hidden" role="status" aria-live="polite"></div>
+
+  <div id="auth-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+    <div class="modal-card" style="max-width: 480px;">
+      <div class="flex items-center justify-between" style="background: var(--burgundy); color: #FFFFFF; padding: 16px 24px;">
+        <div>
+          <p style="margin: 0; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--amber-light);">Account &amp; Role Access (Process 1.0)</p>
+          <h2 id="auth-modal-title" style="margin: 2px 0 0; font-size: 18px; font-weight: 800;">Sign In or Register</h2>
+        </div>
+        <button type="button" onclick="closeAuthModal()" class="btn" style="width: 32px; height: 32px; padding: 0; background: var(--burgundy-dark); color: #FFFFFF;" aria-label="Close authentication modal">✕</button>
+      </div>
+      <div id="auth-modal-body" class="modal-body-scroll space-y-4"></div>
+    </div>
+  </div>
+
+  <div id="item-detail-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="item-detail-title">
+    <div class="modal-card" style="max-width: 540px;">
+      <div class="flex items-center justify-between" style="background: var(--burgundy); color: #FFFFFF; padding: 16px 24px;">
+        <div>
+          <p style="margin: 0; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--amber-light);">Menu Item Specification (D2)</p>
+          <h2 id="item-detail-title" style="margin: 2px 0 0; font-size: 18px; font-weight: 800;">Dish Details</h2>
+        </div>
+        <button type="button" onclick="closeItemDetailModal()" class="btn" style="width: 32px; height: 32px; padding: 0; background: var(--burgundy-dark); color: #FFFFFF;" aria-label="Close item details modal">✕</button>
+      </div>
+      <div id="item-detail-body" class="modal-body-scroll space-y-4"></div>
+    </div>
+  </div>
+
+  <div id="customize-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="customize-modal-title">
+    <div class="modal-card" style="max-width: 540px;">
+      <div class="flex items-center justify-between" style="background: var(--burgundy); color: #FFFFFF; padding: 16px 24px;">
+        <div>
+          <p style="margin: 0; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--amber-light);">Size / Style &amp; Paid Add-ons</p>
+          <h2 id="customize-modal-title" style="margin: 2px 0 0; font-size: 18px; font-weight: 800;">Customize Your Order</h2>
+        </div>
+        <button type="button" onclick="closeCustomizeModal()" class="btn" style="width: 32px; height: 32px; padding: 0; background: var(--burgundy-dark); color: #FFFFFF;" aria-label="Close customization modal">✕</button>
+      </div>
+      <div id="customize-modal-body" class="modal-body-scroll space-y-4"></div>
+    </div>
+  </div>
+
+  <div id="reviews-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="reviews-modal-title">
+    <div class="modal-card" style="max-width: 560px;">
+      <div class="flex items-center justify-between" style="background: var(--burgundy); color: #FFFFFF; padding: 16px 24px;">
+        <div>
+          <p style="margin: 0; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--amber-light);">Ratings &amp; Dish Feedback</p>
+          <h2 id="reviews-modal-title" style="margin: 2px 0 0; font-size: 18px; font-weight: 800;">Customer Reviews</h2>
+        </div>
+        <button type="button" onclick="closeReviewsModal()" class="btn" style="width: 32px; height: 32px; padding: 0; background: var(--burgundy-dark); color: #FFFFFF;" aria-label="Close reviews modal">✕</button>
+      </div>
+      <div id="reviews-modal-body" class="modal-body-scroll space-y-4"></div>
+    </div>
+  </div>
+
+  <div id="support-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="support-modal-title">
+    <div class="modal-card" style="max-width: 600px;">
+      <div class="flex items-center justify-between" style="background: var(--burgundy); color: #FFFFFF; padding: 16px 24px;">
+        <div>
+          <p style="margin: 0; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--amber-light);">Order Assistance &amp; Resolution</p>
+          <h2 id="support-modal-title" style="margin: 2px 0 0; font-size: 18px; font-weight: 800;">Customer Support</h2>
+        </div>
+        <button type="button" onclick="closeSupportModal()" class="btn" style="width: 32px; height: 32px; padding: 0; background: var(--burgundy-dark); color: #FFFFFF;" aria-label="Close support modal">✕</button>
+      </div>
+      <div id="support-modal-body" class="modal-body-scroll space-y-4"></div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="container-wide flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div>
+        <p style="margin: 0; font-size: 13px; font-weight: 800; color: var(--burgundy-dark);">CraveBite · Online Food Ordering System (Version 1)</p>
+        <p id="backend-mode-label" style="margin: 2px 0 0; font-size: 12px; color: var(--muted);">Cash on Delivery (COD) only · Backend API + localStorage fallback (D1, D2, D3).</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" onclick="setView('about')" class="btn btn-secondary" style="padding: 8px 12px; font-size: 12px;">About Us</button>
+        <button type="button" onclick="setView('reviews')" class="btn btn-secondary" style="padding: 8px 12px; font-size: 12px;">Reviews</button>
+        <button type="button" onclick="openSupportModal()" class="btn btn-outline-rose" style="padding: 8px 12px; font-size: 12px;">Customer Support</button>
+        <button type="button" onclick="resetSavedData()" class="btn btn-secondary" style="padding: 8px 12px; font-size: 12px;">Reset Saved Data</button>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const API_BASE_URL =
+      window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+        ? 'http://localhost:4000/api'
+        : 'https://YOUR-RENDER-BACKEND-URL.onrender.com/api';
+
+    const STORAGE_KEY = 'cravebite_v1_state_v3';
+    const DELIVERY_FEE = 25;
+
+    const ORDER_STAGES = [
+      'Received',
+      'Preparing',
+      'Out for Delivery',
+      'Delivered',
+      'Rejected',
+    ];
+
+    const KITCHEN_DECISIONS = [
+      'Pending Review',
+      'Accepted',
+      'Rejected',
+    ];
+
+    const ADMIN_CREDS = {
+      email: 'Admin@cravebite.local',
+      password: 'admin123',
+      name: 'Restaurant Admin',
+    };
+
+    const VARIANT_CATALOG = {
+      std_single: { id: 'std_single', label: 'Standard Portion', delta: 0 },
+      large_portion: { id: 'large_portion', label: 'Large Sharing Size', delta: 65 },
+      pizza_medium_10: { id: 'pizza_medium_10', label: 'Medium 10" Pan', delta: 0 },
+      pizza_large_14: { id: 'pizza_large_14', label: 'Large 14" Family', delta: 75 },
+      pizza_family_16: { id: 'pizza_family_16', label: 'Extra Large 16" Party', delta: 125 },
+      fries_regular: { id: 'fries_regular', label: 'Regular Box', delta: 0 },
+      fries_jumbo: { id: 'fries_jumbo', label: 'Jumbo Box', delta: 35 },
+      bilao_6: { id: 'bilao_6', label: 'Serves 4–6 Guests', delta: 0 },
+      bilao_10: { id: 'bilao_10', label: 'Serves 8–10 Guests', delta: 240 },
+    };
+
+    const ADDON_CATALOG = {
+      extra_ketchup: { id: 'extra_ketchup', name: 'Extra Ketchup', price: 10 },
+      warm_cheese_dip: { id: 'warm_cheese_dip', name: 'Warm Cheese Dip', price: 15 },
+      garlic_herb_mayo: { id: 'garlic_herb_mayo', name: 'Garlic & Herb Mayo', price: 12 },
+      spicy_jalapeno_dip: { id: 'spicy_jalapeno_dip', name: 'Spicy Jalapeño Dip', price: 14 },
+      extra_mozzarella: { id: 'extra_mozzarella', name: 'Extra Mozzarella Layer', price: 25 },
+      stuffed_crust: { id: 'stuffed_crust', name: 'Cheese-Stuffed Crust', price: 35 },
+      chili_honey_drizzle: { id: 'chili_honey_drizzle', name: 'Hot Chili & Honey Drizzle', price: 15 },
+      truffle_aioli: { id: 'truffle_aioli', name: 'Roasted Garlic Truffle Aioli', price: 20 },
+    };
+
+    function getVariantById(variantId) {
+      return VARIANT_CATALOG[variantId] || VARIANT_CATALOG.std_single;
+    }
+
+    function getAddonById(addonId) {
+      return ADDON_CATALOG[addonId] || null;
+    }
+
+    function computeAddonsPrice(addonIds) {
+      if (!Array.isArray(addonIds)) return 0;
+      return addonIds.reduce((sum, id) => {
+        const a = getAddonById(id);
+        return sum + (a ? Number(a.price) : 0);
+      }, 0);
+    }
+
+    function formatAddonSummary(addonIds) {
+      if (!Array.isArray(addonIds) || addonIds.length === 0) return '';
+      return addonIds
+        .map((id) => {
+          const a = getAddonById(id);
+          return a ? `${a.name} (+${a.price} EGP)` : null;
+        })
+        .filter(Boolean)
+        .join(', ');
+    }
+
+    function buildCartLineKey(itemId, variantId = 'std_single', addonIds = []) {
+      const sortedAddons = Array.from(new Set(addonIds || [])).sort();
+      return `${itemId}__${variantId || 'std_single'}__${sortedAddons.join('|') || 'none'}`;
+    }
+
+    function createInitialMenu() {
+      return [
+        {
+          id: 'M1',
+          name: 'Truffle Mushroom Pizza',
+          category: 'Pizza',
+          price: 185,
+          emoji: '🍄',
+          desc: 'Stone-baked crust with roasted cremini & button mushrooms, melted mozzarella, thyme, and garlic oil.',
+          available: true,
+          variants: ['pizza_medium_10', 'pizza_large_14', 'pizza_family_16'],
+          allowedAddons: ['extra_mozzarella', 'stuffed_crust', 'truffle_aioli', 'extra_ketchup'],
+        },
+        {
+          id: 'M2',
+          name: 'Spicy Calabrese & Honey Pizza',
+          category: 'Pizza',
+          price: 195,
+          emoji: '🍕',
+          desc: 'Fiery Calabrese salami, vine-ripened tomato sauce, fior di latte, and a sweet-heat chili honey finish.',
+          available: true,
+          variants: ['pizza_medium_10', 'pizza_large_14', 'pizza_family_16'],
+          allowedAddons: ['chili_honey_drizzle', 'stuffed_crust', 'extra_mozzarella', 'spicy_jalapeno_dip'],
+        },
+        {
+          id: 'M3',
+          name: 'Smoky BBQ Chicken & Jalapeño Pizza',
+          category: 'Pizza',
+          price: 190,
+          emoji: '🔥',
+          desc: 'Hickory-smoked pulled chicken, sliced jalapeños, red onions, and melted mozzarella on crisp dough.',
+          available: true,
+          variants: ['pizza_medium_10', 'pizza_large_14', 'pizza_family_16'],
+          allowedAddons: ['spicy_jalapeno_dip', 'stuffed_crust', 'extra_mozzarella', 'garlic_herb_mayo'],
+        },
+        {
+          id: 'M4',
+          name: 'Four Cheese & Pesto Pizza',
+          category: 'Pizza',
+          price: 180,
+          emoji: '🧀',
+          desc: 'Mozzarella, aged cheddar, parmesan, and provolone layered with fragrant basil pesto.',
+          available: true,
+          variants: ['pizza_medium_10', 'pizza_large_14', 'pizza_family_16'],
+          allowedAddons: ['stuffed_crust', 'extra_mozzarella', 'truffle_aioli'],
+        },
+        {
+          id: 'M5',
+          name: 'Crispy Golden Fries',
+          category: 'Sides & Fries',
+          price: 65,
+          emoji: '🍟',
+          desc: 'Double-fried golden potato fries seasoned with sea salt. Add Extra Ketchup (+10 EGP) or dips.',
+          available: true,
+          variants: ['fries_regular', 'fries_jumbo'],
+          allowedAddons: ['extra_ketchup', 'warm_cheese_dip', 'garlic_herb_mayo', 'spicy_jalapeno_dip'],
+        },
+        {
+          id: 'M6',
+          name: 'Cheesy Loaded Fries',
+          category: 'Sides & Fries',
+          price: 95,
+          emoji: '🥔',
+          desc: 'Golden fries topped with warm melted cheddar blend, herbs, and optional Extra Ketchup (+10 EGP).',
+          available: true,
+          variants: ['fries_regular', 'fries_jumbo'],
+          allowedAddons: ['extra_ketchup', 'warm_cheese_dip', 'spicy_jalapeno_dip', 'truffle_aioli'],
+        },
+        {
+          id: 'M7',
+          name: 'Roasted Garlic Herb Bread',
+          category: 'Sides & Fries',
+          price: 60,
+          emoji: '🥖',
+          desc: 'Warm toasted artisan loaf brushed with roasted garlic butter and Italian herbs.',
+          available: true,
+          variants: ['std_single', 'large_portion'],
+          allowedAddons: ['extra_mozzarella', 'warm_cheese_dip', 'extra_ketchup'],
+        },
+        {
+          id: 'M8',
+          name: 'Double Smash Cheeseburger',
+          category: 'Burgers',
+          price: 165,
+          emoji: '🍔',
+          desc: 'Two seared beef patties, melted cheddar, dill pickles, and house burger sauce in a toasted bun.',
+          available: true,
+          variants: ['std_single', 'large_portion'],
+          allowedAddons: ['extra_ketchup', 'warm_cheese_dip', 'garlic_herb_mayo', 'spicy_jalapeno_dip'],
+        },
+        {
+          id: 'M9',
+          name: 'Family Sharing Bilao Feast',
+          category: 'Bilao & Platters',
+          price: 490,
+          emoji: '🍲',
+          desc: 'Generous sharing bilao with seasoned rice, roasted chicken & grill cuts, and house sauces.',
+          available: true,
+          variants: ['bilao_6', 'bilao_10'],
+          allowedAddons: ['extra_ketchup', 'garlic_herb_mayo', 'spicy_jalapeno_dip'],
+        },
+        {
+          id: 'M10',
+          name: 'Crispy Fried Chicken Platter',
+          category: 'Bilao & Platters',
+          price: 230,
+          emoji: '🍗',
+          desc: 'Golden crunchy chicken pieces served with seasoned rice and dipping sauce.',
+          available: false,
+          variants: ['std_single', 'large_portion'],
+          allowedAddons: ['extra_ketchup', 'warm_cheese_dip', 'spicy_jalapeno_dip'],
+        },
+        {
+          id: 'M11',
+          name: 'Chilled Lemon Mint Cooler',
+          category: 'Drinks',
+          price: 40,
+          emoji: '🥤',
+          desc: 'Refreshing freshly muddled mint and citrus drink served ice-cold.',
+          available: true,
+          variants: ['std_single', 'large_portion'],
+          allowedAddons: [],
+        },
+      ];
+    }
+
+    function createSeededCustomers() {
+      return [
+        {
+          id: 'CUST-101',
+          name: 'Karim Mansour',
+          email: 'karim.mansour@example.com',
+          password: 'pass123',
+          phone: '01012345678',
+          address: '18 Abbas El-Akkad St, Nasr City, Cairo',
+        },
+      ];
+    }
+
+    function createSeededOrders() {
+      return [
+        {
+          id: 'ORD-2001',
+          customerId: 'CUST-101',
+          customerEmail: 'karim.mansour@example.com',
+          isGuestOrder: false,
+          customerName: 'Karim Mansour',
+          phone: '01012345678',
+          address: '18 Abbas El-Akkad St, Nasr City, Cairo',
+          items: [
+            {
+              lineKey: 'M1__pizza_large_14__extra_mozzarella',
+              itemId: 'M1',
+              name: 'Truffle Mushroom Pizza',
+              variantId: 'pizza_large_14',
+              variantLabel: 'Large 14" Family',
+              basePrice: 185,
+              variantDelta: 75,
+              addonIds: ['extra_mozzarella'],
+              addonNames: 'Extra Mozzarella Layer (+25 EGP)',
+              price: 285,
+              qty: 1,
+            },
+          ],
+          subtotal: 285,
+          deliveryFee: DELIVERY_FEE,
+          total: 310,
+          payment: 'Cash on Delivery (COD)',
+          status: 'Preparing',
+          kitchenDecision: 'Accepted',
+          deliveryPartner: 'Hossam Adel',
+          pickupNote: '',
+          deliveryProgress: 'In kitchen prep before rider pickup',
+          createdAt: '12:20 PM',
+          updatedAt: '12:34 PM',
+        },
+      ];
+    }
+
+    function createSeededReviews() {
+      return [
+        {
+          id: 'REV-301',
+          targetType: 'item',
+          targetId: 'M1',
+          targetName: 'Truffle Mushroom Pizza',
+          orderId: 'ORD-2001',
+          customerId: 'CUST-101',
+          customerEmail: 'karim.mansour@example.com',
+          customerName: 'Karim Mansour',
+          rating: 5,
+          comment: 'The roasted mushroom aroma and extra mozzarella layer on the Large 14" pizza made it feel straight out of a wood-fired oven.',
+          createdAt: '1 day ago',
+        },
+      ];
+    }
+
+    const state = {
+      backendOnline: false,
+      view: 'home',
+      category: 'All',
+      search: '',
+      cart: [],
+      customers: createSeededCustomers(),
+      currentCustomer: null,
+      customerAuthMode: 'login',
+      authModalRole: 'customer',
+      pendingAdminNavigation: false,
+      menu: createInitialMenu(),
+      orders: createSeededOrders(),
+      reviews: createSeededReviews(),
+      supportTickets: [],
+      adminTab: 'operations',
+      reviewModalContext: null,
+      reviewDraftRating: 5,
+      detailModalItemId: null,
+      customizeModalItemId: null,
+      customizeSelectedVariant: 'std_single',
+      customizeSelectedAddons: [],
+      orderLookupQuery: '',
+      orderLookupFeedback: null,
+      supportPrefillOrderId: '',
+      supportPrefillCategory: 'delayed',
+      isAdminLoggedIn: false,
+      selectedTrackOrderId: null,
+      lastPlacedOrder: null,
+    };
+
+    async function apiRequest(path, options = {}) {
+      if (!API_BASE_URL || API_BASE_URL.includes('YOUR-RENDER-BACKEND-URL')) {
+        return null;
+      }
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 3500);
+      try {
+        const res = await fetch(`${API_BASE_URL}${path}`, {
+          ...options,
+          signal: controller.signal,
+          headers: {
+            'Content-Type': 'application/json',
+            ...(options.headers || {}),
+          },
+        });
+        clearTimeout(timer);
+        const data = await res.json().catch(() => null);
+        if (!res.ok) {
+          return { __httpError: true, status: res.status, error: data?.error || 'Request failed' };
+        }
+        state.backendOnline = true;
+        return data;
+      } catch (err) {
+        clearTimeout(timer);
+        state.backendOnline = false;
+        return null;
+      }
+    }
+
+    async function syncFromBackend() {
+      const health = await apiRequest('/health');
+      if (!health || health.__httpError) {
+        state.backendOnline = false;
+        updateBackendFooterBadge();
+        return;
+      }
+      state.backendOnline = true;
+      const bootstrap = await apiRequest('/bootstrap');
+      if (bootstrap && !bootstrap.__httpError) {
+        if (Array.isArray(bootstrap.menu) && bootstrap.menu.length > 0) state.menu = bootstrap.menu;
+        if (Array.isArray(bootstrap.orders)) state.orders = bootstrap.orders;
+        if (Array.isArray(bootstrap.reviews)) state.reviews = bootstrap.reviews;
+        if (Array.isArray(bootstrap.supportTickets)) state.supportTickets = bootstrap.supportTickets;
+        if (Array.isArray(bootstrap.customers)) state.customers = bootstrap.customers;
+        savePersistedState();
+      }
+      updateBackendFooterBadge();
+      render();
+    }
+
+    function updateBackendFooterBadge() {
+      const el = document.getElementById('backend-mode-label');
+      if (!el) return;
+      el.textContent = state.backendOnline
+        ? 'Cash on Delivery (COD) only · Connected to Backend REST API + localStorage cache (D1, D2, D3).'
+        : 'Cash on Delivery (COD) only · Running in localStorage mode (connect Backend API URL for server persistence).';
+    }
+
+    const D1_CustomerAccounts = {
+      getAll() {
+        return state.customers;
+      },
+      findByEmail(email) {
+        const normalized = String(email || '').trim().toLowerCase();
+        return state.customers.find((c) => String(c.email || '').trim().toLowerCase() === normalized) || null;
+      },
+      findById(id) {
+        return state.customers.find((c) => c.id === id) || null;
+      },
+      register({ name, email, password, phone, address }) {
+        const cleanName = String(name || '').trim();
+        const cleanEmail = String(email || '').trim().toLowerCase();
+        const cleanPassword = String(password || '');
+        const cleanPhone = String(phone || '').trim();
+        const cleanAddress = String(address || '').trim();
+
+        if (!cleanName || !cleanEmail || !cleanPassword || !cleanPhone || !cleanAddress) {
+          return { ok: false, error: 'Please complete all registration fields (name, email, password, phone, address).' };
+        }
+        if (!cleanEmail.includes('@') || !cleanEmail.includes('.')) {
+          return { ok: false, error: 'Please enter a valid email address.' };
+        }
+        if (cleanEmail === ADMIN_CREDS.email.toLowerCase()) {
+          return { ok: false, error: 'This email address is reserved and cannot be used for customer registration.' };
+        }
+        if (cleanPassword.length < 4) {
+          return { ok: false, error: 'Password must be at least 4 characters long.' };
+        }
+        if (this.findByEmail(cleanEmail)) {
+          return { ok: false, error: 'An account with this email already exists in Customer Accounts (D1).' };
+        }
+
+        const newAccount = {
+          id: 'CUST-' + String(100 + this.getAll().length + 1),
+          name: cleanName,
+          email: cleanEmail,
+          password: cleanPassword,
+          phone: cleanPhone,
+          address: cleanAddress,
+        };
+        state.customers.push(newAccount);
+        savePersistedState();
+        apiRequest('/auth/register', {
+          method: 'POST',
+          body: JSON.stringify(newAccount),
+        });
+        return { ok: true, account: newAccount, message: 'Customer account created in D1.' };
+      },
+      authenticate(email, password) {
+        const cleanEmail = String(email || '').trim().toLowerCase();
+        const cleanPassword = String(password || '');
+        if (!cleanEmail || !cleanPassword) {
+          return { ok: false, error: 'Please enter both your email and password.' };
+        }
+        const match = this.findByEmail(cleanEmail);
+        if (!match || match.password !== cleanPassword) {
+          return { ok: false, error: 'Invalid customer email or password.' };
+        }
+        return { ok: true, account: match };
+      },
+    };
+
+    const D2_RestaurantMenu = {
+      getAll() {
+        return state.menu;
+      },
+      findById(id) {
+        return state.menu.find((m) => m.id === id) || null;
+      },
+      queryItems({ category = 'All', search = '' } = {}) {
+        const q = String(search || '').trim().toLowerCase();
+        return this.getAll().filter((item) => {
+          const matchesCat = category === 'All' || item.category === category;
+          const matchesQuery =
+            !q ||
+            item.name.toLowerCase().includes(q) ||
+            item.category.toLowerCase().includes(q) ||
+            item.desc.toLowerCase().includes(q);
+          return matchesCat && matchesQuery;
+        });
+      },
+      validateItemAvailability(itemId, qty = 1, variantId = 'std_single', addonIds = []) {
+        const item = this.findById(itemId);
+        const requestedQty = Number(qty);
+        if (!item) {
+          return { ok: false, error: 'Selected menu item was not found in D2.' };
+        }
+        if (!item.available) {
+          return { ok: false, item, error: `"${item.name}" is currently Out of Stock and cannot be added or ordered.` };
+        }
+        if (!Number.isInteger(requestedQty) || requestedQty <= 0) {
+          return { ok: false, item, error: 'Quantity must be at least 1.' };
+        }
+
+        const variant = getVariantById(variantId);
+        const variantDelta = Number(variant.delta || 0);
+        const addonsTotal = computeAddonsPrice(addonIds);
+        const unitPrice = Number(item.price) + variantDelta + addonsTotal;
+
+        return {
+          ok: true,
+          item,
+          variantId: variant.id,
+          variantLabel: variant.label,
+          basePrice: Number(item.price),
+          variantDelta,
+          addonsPrice: addonsTotal,
+          price: unitPrice,
+        };
+      },
+      addItem({ name, category, price, desc, emoji, available }) {
+        const cleanName = String(name || '').trim();
+        const cleanCat = String(category || '').trim() || 'Pizza';
+        const cleanDesc = String(desc || '').trim() || 'Freshly prepared menu item.';
+        const numericPrice = Number(price);
+        if (!cleanName) {
+          return { ok: false, error: 'Item name is required.' };
+        }
+        if (!Number.isFinite(numericPrice) || numericPrice <= 0) {
+          return { ok: false, error: 'Item price must be a positive number greater than 0 EGP.' };
+        }
+        const defaultVariants = cleanCat === 'Pizza'
+          ? ['pizza_medium_10', 'pizza_large_14', 'pizza_family_16']
+          : cleanCat === 'Sides & Fries'
+            ? ['fries_regular', 'fries_jumbo']
+            : cleanCat === 'Bilao & Platters'
+              ? ['bilao_6', 'bilao_10']
+              : ['std_single', 'large_portion'];
+
+        const defaultAddons = cleanCat === 'Drinks'
+          ? []
+          : ['extra_ketchup', 'warm_cheese_dip', 'garlic_herb_mayo'];
+
+        const newItem = {
+          id: 'M' + (this.getAll().length + 1) + '-' + Math.floor(100 + Math.random() * 900),
+          name: cleanName,
+          category: cleanCat,
+          price: numericPrice,
+          emoji: emoji || '🍕',
+          desc: cleanDesc,
+          available: Boolean(available),
+          variants: defaultVariants,
+          allowedAddons: defaultAddons,
+        };
+        state.menu.unshift(newItem);
+        savePersistedState();
+        apiRequest('/menu', {
+          method: 'POST',
+          body: JSON.stringify(newItem),
+        });
+        return { ok: true, item: newItem, message: `Added "${newItem.name}" to D2 Restaurant Menu.` };
+      },
+      updatePrice(id, nextPrice) {
+        const item = this.findById(id);
+        const numericPrice = Number(nextPrice);
+        if (!item) return { ok: false, error: 'Menu item not found in D2.' };
+        if (!Number.isFinite(numericPrice) || numericPrice <= 0) {
+          return { ok: false, error: 'Price must be greater than 0 EGP.' };
+        }
+        item.price = numericPrice;
+        savePersistedState();
+        apiRequest(`/menu/${encodeURIComponent(id)}`, {
+          method: 'PATCH',
+          body: JSON.stringify({ price: numericPrice }),
+        });
+        return { ok: true, item, message: `Updated "${item.name}" price to ${numericPrice} EGP.` };
+      },
+      toggleAvailability(id) {
+        const item = this.findById(id);
+        if (!item) return { ok: false, error: 'Menu item not found in D2.' };
+        item.available = !item.available;
+        savePersistedState();
+        apiRequest(`/menu/${encodeURIComponent(id)}`, {
+          method: 'PATCH',
+          body: JSON.stringify({ available: item.available }),
+        });
+        return {
+          ok: true,
+          item,
+          message: `"${item.name}" is now ${item.available ? 'In Stock (Available)' : 'Out of Stock'}.`,
+        };
+      },
+    };
+
+    const D3_Orders = {
+      getAll() {
+        return state.orders;
+      },
+      findById(orderId) {
+        const target = String(orderId || '').trim().toUpperCase();
+        return state.orders.find((o) => String(o.id || '').toUpperCase() === target) || null;
+      },
+      recordOrder(orderRecord) {
+        try {
+          state.orders.unshift(orderRecord);
+          savePersistedState();
+          apiRequest('/orders', {
+            method: 'POST',
+            body: JSON.stringify(orderRecord),
+          });
+          return { ok: true, order: orderRecord };
+        } catch (err) {
+          return { ok: false, error: 'Failed to record COD order in D3 storage.' };
+        }
+      },
+      updateFulfillment(orderId, patch) {
+        const order = this.findById(orderId);
+        if (!order) {
+          return { ok: false, error: `Order ${orderId} was not found in D3.` };
+        }
+        try {
+          const prevSnapshot = { ...order };
+          if (patch.status && ORDER_STAGES.includes(patch.status)) {
+            order.status = patch.status;
+          }
+          if (patch.kitchenDecision && KITCHEN_DECISIONS.includes(patch.kitchenDecision)) {
+            order.kitchenDecision = patch.kitchenDecision;
+            if (patch.kitchenDecision === 'Rejected' && !patch.status) {
+              order.status = 'Rejected';
+            }
+          }
+          if (typeof patch.deliveryPartner === 'string') {
+            order.deliveryPartner = patch.deliveryPartner.trim() || 'Unassigned';
+          }
+          if (typeof patch.pickupNote === 'string') {
+            order.pickupNote = patch.pickupNote.trim();
+          }
+          if (typeof patch.deliveryProgress === 'string') {
+            order.deliveryProgress = patch.deliveryProgress.trim();
+          }
+          order.updatedAt = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+          const saved = savePersistedState();
+          if (!saved) {
+            Object.assign(order, prevSnapshot);
+            return { ok: false, error: 'Storage write failed while updating order in D3. Change rolled back.' };
+          }
+          apiRequest(`/orders/${encodeURIComponent(orderId)}`, {
+            method: 'PATCH',
+            body: JSON.stringify({
+              status: order.status,
+              kitchenDecision: order.kitchenDecision,
+              deliveryPartner: order.deliveryPartner,
+              pickupNote: order.pickupNote,
+              deliveryProgress: order.deliveryProgress,
+              updatedAt: order.updatedAt,
+            }),
+          });
+          return { ok: true, order };
+        } catch (err) {
+          return { ok: false, error: 'Unexpected error while saving fulfillment update to D3.' };
+        }
+      },
+    };
+
+    function savePersistedState() {
+      try {
+        const payload = {
+          customers: state.customers,
+          currentCustomer: state.currentCustomer,
+          menu: state.menu,
+          orders: state.orders,
+          reviews: state.reviews,
+          supportTickets: state.supportTickets,
+          isAdminLoggedIn: state.isAdminLoggedIn,
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function loadPersistedState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed.customers) && parsed.customers.length > 0) {
+          state.customers = parsed.customers;
+        }
+        if (parsed.currentCustomer && parsed.currentCustomer.email) {
+          const verified = D1_CustomerAccounts.findByEmail(parsed.currentCustomer.email);
+          state.currentCustomer = verified || null;
+        }
+        if (Array.isArray(parsed.menu) && parsed.menu.length > 0) {
+          state.menu = parsed.menu.map((m) => ({
+            ...m,
+            variants: Array.isArray(m.variants) && m.variants.length > 0 ? m.variants : ['std_single', 'large_portion'],
+            allowedAddons: Array.isArray(m.allowedAddons) ? m.allowedAddons : ['extra_ketchup', 'warm_cheese_dip'],
+          }));
+        }
+        if (Array.isArray(parsed.orders) && parsed.orders.length > 0) {
+          state.orders = parsed.orders;
+        }
+        if (Array.isArray(parsed.reviews) && parsed.reviews.length > 0) {
+          state.reviews = parsed.reviews;
+        }
+        if (Array.isArray(parsed.supportTickets)) {
+          state.supportTickets = parsed.supportTickets;
+        }
+        state.isAdminLoggedIn = Boolean(parsed.isAdminLoggedIn);
+      } catch (e) {}
+    }
+
+    function resetSavedData() {
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch (e) {}
+      state.view = 'home';
+      state.category = 'All';
+      state.search = '';
+      state.cart = [];
+      state.customers = createSeededCustomers();
+      state.currentCustomer = null;
+      state.customerAuthMode = 'login';
+      state.authModalRole = 'customer';
+      state.pendingAdminNavigation = false;
+      state.menu = createInitialMenu();
+      state.orders = createSeededOrders();
+      state.reviews = createSeededReviews();
+      state.supportTickets = [];
+      state.adminTab = 'operations';
+      state.reviewModalContext = null;
+      state.reviewDraftRating = 5;
+      state.detailModalItemId = null;
+      state.customizeModalItemId = null;
+      state.customizeSelectedVariant = 'std_single';
+      state.customizeSelectedAddons = [];
+      state.orderLookupQuery = '';
+      state.orderLookupFeedback = null;
+      state.supportPrefillOrderId = '';
+      state.supportPrefillCategory = 'delayed';
+      state.isAdminLoggedIn = false;
+      state.selectedTrackOrderId = null;
+      state.lastPlacedOrder = null;
+      closeAuthModal();
+      closeItemDetailModal();
+      closeCustomizeModal();
+      closeReviewsModal();
+      closeSupportModal();
+      render();
+      showToast('Saved browser data reset to initial state (D1, D2, D3, Reviews).');
+    }
+
+    function showToast(message) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = message;
+      el.classList.remove('hidden');
+      clearTimeout(window.__cbToastTimer);
+      window.__cbToastTimer = setTimeout(() => {
+        el.classList.add('hidden');
+      }, 3600);
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function escapeJsSingleQuote(value) {
+      return String(value ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    }
+
+    function getCurrentRole() {
+      if (state.isAdminLoggedIn) return 'admin';
+      if (state.currentCustomer) return 'customer';
+      return 'guest';
+    }
+
+    function getScopedOrders() {
+      const role = getCurrentRole();
+      if (role === 'admin') {
+        return D3_Orders.getAll();
+      }
+      if (role === 'customer') {
+        const email = String(state.currentCustomer.email || '').trim().toLowerCase();
+        const custId = state.currentCustomer.id;
+        return D3_Orders.getAll().filter(
+          (o) =>
+            (custId && o.customerId === custId) ||
+            (o.customerEmail && String(o.customerEmail).trim().toLowerCase() === email)
+        );
+      }
+      return [];
+    }
+
+    function getScopedTickets() {
+      const role = getCurrentRole();
+      if (role === 'admin') {
+        return state.supportTickets;
+      }
+      if (role === 'customer') {
+        const email = String(state.currentCustomer.email || '').trim().toLowerCase();
+        const custId = state.currentCustomer.id;
+        return state.supportTickets.filter(
+          (t) =>
+            (custId && t.customerId === custId) ||
+            (t.customerEmail && String(t.customerEmail).trim().toLowerCase() === email)
+        );
+      }
+      return [];
+    }
+
+    function canShowTrackNavTab() {
+      const role = getCurrentRole();
+      if (role === 'admin') return true;
+      if (role === 'customer') return getScopedOrders().length > 0;
+      return false;
+    }
+
+    function canCustomerReview() {
+      return getCurrentRole() === 'customer';
+    }
+
+    function getItemRatingStats(itemId) {
+      const matching = state.reviews.filter((r) => r.targetType === 'item' && r.targetId === itemId);
+      if (matching.length === 0) return { avg: 0, count: 0 };
+      const sum = matching.reduce((acc, r) => acc + Number(r.rating || 0), 0);
+      return { avg: (sum / matching.length).toFixed(1), count: matching.length };
+    }
+
+    function renderStars(rating, fontSize = '13px') {
+      const rounded = Math.round(Number(rating) || 0);
+      let out = `<span style="font-size:${fontSize}; letter-spacing:1px; color:#D97706;">`;
+      for (let i = 1; i <= 5; i++) {
+        out += i <= rounded ? '★' : '☆';
+      }
+      out += '</span>';
+      return out;
+    }
+
+    function statusBadge(status) {
+      if (status === 'Delivered') {
+        return '<span class="badge badge-in-stock">Delivered</span>';
+      }
+      if (status === 'Rejected') {
+        return '<span class="badge badge-out-stock">Rejected</span>';
+      }
+      if (status === 'Out for Delivery') {
+        return '<span class="badge badge-amber">Out for Delivery</span>';
+      }
+      if (status === 'Preparing') {
+        return '<span class="badge badge-burgundy">Preparing</span>';
+      }
+      return '<span class="badge badge-burgundy">Received</span>';
+    }
+
+    function ticketStatusBadge(status) {
+      if (status === 'Resolved') {
+        return '<span class="badge badge-in-stock">Resolved</span>';
+      }
+      if (status === 'In Review') {
+        return '<span class="badge badge-amber">In Review</span>';
+      }
+      return '<span class="badge badge-burgundy">Open</span>';
+    }
+
+    function setView(nextView) {
+      if (nextView === 'admin' && !state.isAdminLoggedIn) {
+        state.pendingAdminNavigation = true;
+        openAuthModal('admin');
+        return;
+      }
+      if (nextView === 'track') {
+        const scoped = getScopedOrders();
+        if (scoped.length === 0) {
+          showToast('No orders available to track yet for your current session.');
+          state.view = 'menu';
+          render();
+          return;
+        }
+        if (!state.selectedTrackOrderId || !scoped.some((o) => o.id === state.selectedTrackOrderId)) {
+          state.selectedTrackOrderId = scoped[0].id;
+        }
+      }
+      state.orderLookupFeedback = null;
+      state.view = nextView;
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openAuthModal(role = 'customer', mode = 'login') {
+      state.authModalRole = role === 'admin' ? 'admin' : 'customer';
+      state.customerAuthMode = mode === 'register' ? 'register' : 'login';
+      renderAuthModalBody();
+      document.getElementById('auth-modal')?.classList.remove('hidden');
+    }
+
+    function closeAuthModal() {
+      state.pendingAdminNavigation = false;
+      document.getElementById('auth-modal')?.classList.add('hidden');
+    }
+
+    function setAuthModalRole(role) {
+      state.authModalRole = role === 'admin' ? 'admin' : 'customer';
+      renderAuthModalBody();
+    }
+
+    function setCustomerAuthMode(mode) {
+      state.customerAuthMode = mode === 'register' ? 'register' : 'login';
+      renderAuthModalBody();
+    }
+
+    function renderAuthModalBody(errorMessage = '', successMessage = '') {
+      const body = document.getElementById('auth-modal-body');
+      const titleEl = document.getElementById('auth-modal-title');
+      if (!body) return;
+
+      const isAdminTab = state.authModalRole === 'admin';
+      if (titleEl) {
+        titleEl.textContent = isAdminTab
+          ? 'Administrator Sign In'
+          : state.customerAuthMode === 'register'
+            ? 'Create Customer Account (D1)'
+            : 'Customer Sign In (D1)';
+      }
+
+      const alertHtml = errorMessage
+        ? `<div class="alert-box alert-error" role="alert">${escapeHtml(errorMessage)}</div>`
+        : successMessage
+          ? `<div class="alert-box alert-success">${escapeHtml(successMessage)}</div>`
+          : '';
+
+      const roleSwitcher = `
+        <div class="grid grid-cols-2 gap-2" style="background: var(--cream); padding: 6px; border-radius: 12px; border: 1px solid var(--border);">
+          <button type="button" onclick="setAuthModalRole('customer')" class="btn ${!isAdminTab ? 'btn-primary' : 'btn-secondary'}" style="padding: 8px 10px; font-size: 12px;">Customer</button>
+          <button type="button" onclick="setAuthModalRole('admin')" class="btn ${isAdminTab ? 'btn-primary' : 'btn-secondary'}" style="padding: 8px 10px; font-size: 12px;">Administrator</button>
+        </div>
+      `;
+
+      if (isAdminTab) {
+        body.innerHTML = `
+          ${roleSwitcher}${alertHtml}
+          <form onsubmit="handleAdminLogin(event)" class="space-y-3">
+            <div>
+              <label class="field-label" for="admin-login-email">Administrator Email</label>
+              <input id="admin-login-email" name="email" type="email" required autocomplete="username" class="input" placeholder="Enter administrator email" />
+            </div>
+            <div>
+              <label class="field-label" for="admin-login-password">Password</label>
+              <input id="admin-login-password" name="password" type="password" required autocomplete="current-password" class="input" placeholder="Enter password" />
+            </div>
+            <button type="submit" class="btn btn-primary w-full">Sign In as Administrator</button>
+          </form>
+        `;
+        return;
+      }
+
+      const isRegister = state.customerAuthMode === 'register';
+      body.innerHTML = `
+        ${roleSwitcher}
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="setCustomerAuthMode('login')" class="btn ${!isRegister ? 'btn-outline-rose' : 'btn-secondary'}" style="padding: 8px 10px; font-size: 12px;">Existing Customer Login</button>
+          <button type="button" onclick="setCustomerAuthMode('register')" class="btn ${isRegister ? 'btn-outline-rose' : 'btn-secondary'}" style="padding: 8px 10px; font-size: 12px;">Register New Account</button>
+        </div>
+        ${alertHtml}${isRegister
+          ? `
+            <form onsubmit="handleCustomerRegister(event)" class="space-y-3">
+              <div>
+                <label class="field-label" for="reg-name">Full Name</label>
+                <input id="reg-name" name="name" type="text" required class="input" placeholder="Full name" />
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="field-label" for="reg-email">Email Address</label>
+                  <input id="reg-email" name="email" type="email" required class="input" placeholder="name@example.com" />
+                </div>
+                <div>
+                  <label class="field-label" for="reg-phone">Phone Number</label>
+                  <input id="reg-phone" name="phone" type="tel" required class="input" placeholder="010xxxxxxxx" />
+                </div>
+              </div>
+              <div>
+                <label class="field-label" for="reg-password">Password</label>
+                <input id="reg-password" name="password" type="password" required minlength="4" class="input" placeholder="At least 4 characters" />
+              </div>
+              <div>
+                <label class="field-label" for="reg-address">Default Delivery Address (COD)</label>
+                <input id="reg-address" name="address" type="text" required class="input" placeholder="Street, building, district, city" />
+              </div>
+              <button type="submit" class="btn btn-primary w-full">Create Customer Account</button>
+            </form>
+          `
+          : `
+            <form onsubmit="handleCustomerLogin(event)" class="space-y-3">
+              <div>
+                <label class="field-label" for="cust-login-email">Email Address</label>
+                <input id="cust-login-email" name="email" type="email" required autocomplete="email" class="input" placeholder="name@example.com" />
+              </div>
+              <div>
+                <label class="field-label" for="cust-login-password">Password</label>
+                <input id="cust-login-password" name="password" type="password" required autocomplete="current-password" class="input" placeholder="Enter your password" />
+              </div>
+              <button type="submit" class="btn btn-primary w-full">Sign In as Customer</button>
+            </form>
+          `
+        }
+      `;
+    }
+
+    function handleCustomerRegister(event) {
+      event.preventDefault();
+      const form = event.target;
+      const result = D1_CustomerAccounts.register({
+        name: form.name.value,
+        email: form.email.value,
+        password: form.password.value,
+        phone: form.phone.value,
+        address: form.address.value,
+      });
+      if (!result.ok) {
+        renderAuthModalBody(result.error);
+        return;
+      }
+      state.isAdminLoggedIn = false;
+      state.currentCustomer = result.account;
+      savePersistedState();
+      closeAuthModal();
+      render();
+      showToast(`Welcome, ${result.account.name}! Account saved in D1.`);
+    }
+
+    function handleCustomerLogin(event) {
+      event.preventDefault();
+      const form = event.target;
+      const result = D1_CustomerAccounts.authenticate(form.email.value, form.password.value);
+      if (!result.ok) {
+        renderAuthModalBody(result.error);
+        return;
+      }
+      state.isAdminLoggedIn = false;
+      state.currentCustomer = result.account;
+      savePersistedState();
+      closeAuthModal();
+      render();
+      showToast(`Signed in as ${result.account.name}.`);
+    }
+
+    function handleAdminLogin(event) {
+      event.preventDefault();
+      const form = event.target;
+      const emailInput = String(form.email.value || '').trim();
+      const passwordInput = String(form.password.value || '');
+
+      if (emailInput !== ADMIN_CREDS.email || passwordInput !== ADMIN_CREDS.password) {
+        renderAuthModalBody('Invalid admin email or password');
+        return;
+      }
+
+      state.currentCustomer = null;
+      state.isAdminLoggedIn = true;
+      const goToAdmin = state.pendingAdminNavigation;
+      state.pendingAdminNavigation = false;
+      if (goToAdmin) {
+        state.view = 'admin';
+      }
+      savePersistedState();
+      closeAuthModal();
+      render();
+      showToast('Signed in to Administrator Portal.');
+    }
+
+    function logoutCurrentUser() {
+      state.currentCustomer = null;
+      state.isAdminLoggedIn = false;
+      state.selectedTrackOrderId = null;
+      state.orderLookupFeedback = null;
+      if (state.view === 'admin' || state.view === 'track') {
+        state.view = 'home';
+      }
+      savePersistedState();
+      render();
+      showToast('Signed out.');
+    }
+
+    function openItemDetailModal(itemId) {
+      const item = D2_RestaurantMenu.findById(itemId);
+      if (!item) return;
+      state.detailModalItemId = itemId;
+      const stats = getItemRatingStats(item.id);
+      const body = document.getElementById('item-detail-body');
+      const titleEl = document.getElementById('item-detail-title');
+      if (titleEl) titleEl.textContent = item.name;
+
+      const variants = (item.variants || ['std_single']).map((vid) => {
+        const v = getVariantById(vid);
+        const vPrice = Number(item.price) + Number(v.delta || 0);
+        return `<span class="badge badge-burgundy">${escapeHtml(v.label)} (${vPrice} EGP)</span>`;
+      }).join('');
+
+      const addons = (item.allowedAddons || []).map((aid) => {
+        const a = getAddonById(aid);
+        return a ? `<span class="badge badge-amber">+ ${escapeHtml(a.name)} (+${a.price} EGP)</span>` : '';
+      }).filter(Boolean).join('');
+
+      const safeId = escapeJsSingleQuote(item.id);
+      const safeName = escapeJsSingleQuote(item.name);
+
+      if (body) {
+        body.innerHTML = `
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <span style="font-size: 36px;">${escapeHtml(item.emoji)}</span>
+              <div>
+                <p style="margin: 0; font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--burgundy);">${escapeHtml(item.category)}</p>
+                <h3 style="margin: 2px 0 0; font-size: 18px; font-weight: 800;">${escapeHtml(item.name)}</h3>
+                <p style="margin: 4px 0 0; font-size: 15px; font-weight: 800; color: var(--burgundy-dark);">Base Price: ${item.price} EGP</p>
+              </div>
+            </div>
+            ${item.available ? '<span class="badge badge-in-stock">In Stock</span>' : '<span class="badge badge-out-stock">Out of Stock</span>'}
+          </div>
+
+          <p style="margin: 0; font-size: 13px; color: #334155;">${escapeHtml(item.desc)}</p>
+
+          <div class="card-soft space-y-2" style="padding: 14px;">
+            <p style="margin: 0; font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--muted);">Available Sizes / Portions</p>
+            <div class="flex flex-wrap gap-1.5">${variants}</div>${addons
+              ? `
+                <p style="margin: 8px 0 0; font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--muted);">Optional Paid Add-ons</p>
+                <div class="flex flex-wrap gap-1.5">${addons}</div>
+              `
+              : ''
+            }
+          </div>
+
+          <div class="flex items-center justify-between gap-2" style="padding-top: 6px;">
+            <div class="flex items-center gap-2">
+              ${renderStars(stats.avg, '14px')}
+              <span style="font-size: 12px; font-weight: 700;">${stats.count > 0 ? `${stats.avg} / 5 (${stats.count} reviews)` : 'No dish reviews yet'}</span>
+            </div>
+            <button type="button" onclick="closeItemDetailModal(); openReviewsModal('item', '${safeId}', '${safeName}');" class="btn btn-secondary" style="padding: 7px 12px; font-size: 12px;">See / Write Reviews</button>
+          </div>
+
+          <div class="flex gap-2.5" style="padding-top: 8px; border-top: 1px solid var(--border);">
+            <button type="button" onclick="closeItemDetailModal()" class="btn btn-secondary flex-1">Close</button>
+            ${item.available
+              ? `<button type="button" onclick="closeItemDetailModal(); openCustomizeModal('${safeId}');" class="btn btn-primary flex-1">Customize &amp; Add to Cart</button>`
+              : `<button type="button" disabled class="btn flex-1" style="background: #E2E8F0; color: #64748B; cursor: not-allowed;">Out of Stock</button>`
+            }
+          </div>
+        `;
+      }
+      document.getElementById('item-detail-modal')?.classList.remove('hidden');
+    }
+
+    function closeItemDetailModal() {
+      state.detailModalItemId = null;
+      document.getElementById('item-detail-modal')?.classList.add('hidden');
+    }
+
+    function openCustomizeModal(itemId) {
+      const item = D2_RestaurantMenu.findById(itemId);
+      if (!item) return;
+      if (!item.available) {
+        showToast(`"${item.name}" is currently Out of Stock.`);
+        return;
+      }
+      const variants = Array.isArray(item.variants) && item.variants.length > 0 ? item.variants : ['std_single'];
+      state.customizeModalItemId = itemId;
+      state.customizeSelectedVariant = variants[0];
+      state.customizeSelectedAddons = [];
+      renderCustomizeModalBody();
+      document.getElementById('customize-modal')?.classList.remove('hidden');
+    }
+
+    function closeCustomizeModal() {
+      state.customizeModalItemId = null;
+      state.customizeSelectedVariant = 'std_single';
+      state.customizeSelectedAddons = [];
+      document.getElementById('customize-modal')?.classList.add('hidden');
+    }
+
+    function selectCustomizeVariant(variantId) {
+      state.customizeSelectedVariant = variantId;
+      renderCustomizeModalBody();
+    }
+
+    function toggleCustomizeAddon(addonId) {
+      const idx = state.customizeSelectedAddons.indexOf(addonId);
+      if (idx >= 0) {
+        state.customizeSelectedAddons.splice(idx, 1);
+      } else {
+        state.customizeSelectedAddons.push(addonId);
+      }
+      renderCustomizeModalBody();
+    }
+
+    function confirmCustomizeAddToCart() {
+      const itemId = state.customizeModalItemId;
+      if (!itemId) return;
+      const variantId = state.customizeSelectedVariant;
+      const addonIds = state.customizeSelectedAddons.slice();
+      closeCustomizeModal();
+      addToCart(itemId, variantId, addonIds);
+    }
+
+    function renderCustomizeModalBody() {
+      const body = document.getElementById('customize-modal-body');
+      const titleEl = document.getElementById('customize-modal-title');
+      const item = D2_RestaurantMenu.findById(state.customizeModalItemId);
+      if (!body || !item) return;
+
+      if (titleEl) titleEl.textContent = `Customize ${item.name}`;
+
+      const variants = Array.isArray(item.variants) && item.variants.length > 0 ? item.variants : ['std_single'];
+      const addons = Array.isArray(item.allowedAddons) ? item.allowedAddons : [];
+      const activeVariant = getVariantById(state.customizeSelectedVariant);
+      const extrasSum = computeAddonsPrice(state.customizeSelectedAddons);
+      const unitPrice = Number(item.price) + Number(activeVariant.delta || 0) + extrasSum;
+
+      body.innerHTML = `
+        <div class="flex items-center justify-between gap-3" style="padding-bottom: 12px; border-bottom: 1px solid var(--border);">
+          <div class="flex items-center gap-3">
+            <span style="font-size: 32px;">${escapeHtml(item.emoji)}</span>
+            <div>
+              <h3 style="margin: 0; font-size: 16px; font-weight: 800;">${escapeHtml(item.name)}</h3>
+              <p style="margin: 2px 0 0; font-size: 12px; color: var(--muted);">Base price: <strong>${item.price} EGP</strong> ·${escapeHtml(item.category)}</p>
+            </div>
+          </div>
+          <span class="badge badge-in-stock">In Stock</span>
+        </div>
+
+        <div class="space-y-2">
+          <p style="margin: 0; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--burgundy-dark);">1. Choose Size / Portion</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            ${variants.map((vid) => {
+              const v = getVariantById(vid);
+              const isSelected = v.id === state.customizeSelectedVariant;
+              const vPrice = Number(item.price) + Number(v.delta || 0);
+              return `
+                <button
+                  type="button"
+                  onclick="selectCustomizeVariant('${escapeJsSingleQuote(v.id)}')"
+                  class="flex items-center justify-between gap-2"
+                  style="padding: 10px 12px; border-radius: 11px; border: 1px solid ${isSelected ? 'var(--burgundy)' : '#D6C5B9'}; background: ${isSelected ? '#FFF1F2' : '#FFFFFF'}; color: var(--ink); cursor: pointer; text-align: left;"
+                >
+                  <span style="font-size: 12px; font-weight: 700;">${escapeHtml(v.label)}</span>
+                  <span style="font-size: 12px; font-weight: 800; color: var(--burgundy-dark);">${vPrice} EGP</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        ${addons.length > 0
+          ? `
+            <div class="space-y-2">
+              <p style="margin: 0; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--burgundy-dark);">2. Paid Add-ons &amp; Extras (Optional)</p>
+              <div class="space-y-2">
+                ${addons.map((aid) => {
+                  const a = getAddonById(aid);
+                  if (!a) return '';
+                  const checked = state.customizeSelectedAddons.includes(a.id);
+                  return `
+                    <label style="display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 11px; border: 1px solid ${checked ? 'var(--burgundy)' : '#E2E8F0'}; background: ${checked ? '#FFF1F2' : '#FFFFFF'}; cursor: pointer;">
+                      <span class="flex items-center gap-2">
+                        <input
+                          type="checkbox"
+                          ${checked ? 'checked' : ''}
+                          onchange="toggleCustomizeAddon('${escapeJsSingleQuote(a.id)}')"
+                          style="width: 16px; height: 16px; accent-color: var(--burgundy);"
+                        />
+                        <span style="font-size: 13px; font-weight: 700;">${escapeHtml(a.name)}</span>
+                      </span>
+                      <span class="badge badge-amber">+${a.price} EGP</span>
+                    </label>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `
+          : ''
+        }
+
+        <div class="card-soft flex items-center justify-between" style="padding: 12px 16px;">
+          <div>
+            <span style="display: block; font-size: 12px; font-weight: 700; color: #334155;">Selected Unit Price</span>
+            <span style="display: block; font-size: 11px; color: var(--muted);">${escapeHtml(activeVariant.label)}${extrasSum > 0 ? ` + ${extrasSum} EGP extras` : ''}</span>
+          </div>
+          <span style="font-size: 18px; font-weight: 800; color: var(--burgundy-dark);">${unitPrice} EGP</span>
+        </div>
+
+        <div class="flex gap-2.5">
+          <button type="button" onclick="closeCustomizeModal()" class="btn btn-secondary flex-1">Cancel</button>
+          <button type="button" onclick="confirmCustomizeAddToCart()" class="btn btn-primary flex-1">Add to Cart · ${unitPrice} EGP</button>
+        </div>
+      `;
+    }
+
+    function getCartSubtotal() {
+      return state.cart.reduce((sum, entry) => {
+        const menuItem = D2_RestaurantMenu.findById(entry.itemId);
+        if (!menuItem || !menuItem.available) return sum;
+        const vDelta = Number(getVariantById(entry.variantId || 'std_single').delta || 0);
+        const extras = computeAddonsPrice(entry.addonIds || []);
+        const unitPrice = Number(menuItem.price) + vDelta + extras;
+        return sum + unitPrice * Number(entry.qty || 0);
+      }, 0);
+    }
+
+    function setCategory(cat) {
+      state.category = cat;
+      render();
+    }
+
+    function setSearch(val) {
+      state.search = val;
+      const grid = document.getElementById('menu-cards');
+      if (grid) {
+        grid.innerHTML = renderMenuCardsHtml();
+      }
+    }
+
+    function addToCart(itemId, variantId = null, addonIds = []) {
+      const item = D2_RestaurantMenu.findById(itemId);
+      if (!item) {
+        showToast('Menu item not found in D2.');
+        return;
+      }
+      const chosenVariantId = variantId || (Array.isArray(item.variants) && item.variants[0]) || 'std_single';
+      const normalizedAddons = Array.from(new Set(addonIds || [])).sort();
+      const lineKey = buildCartLineKey(itemId, chosenVariantId, normalizedAddons);
+
+      const existing = state.cart.find(
+        (c) => (c.lineKey || buildCartLineKey(c.itemId, c.variantId, c.addonIds)) === lineKey
+      );
+      const nextQty = (existing ? existing.qty : 0) + 1;
+
+      const check = D2_RestaurantMenu.validateItemAvailability(itemId, nextQty, chosenVariantId, normalizedAddons);
+      if (!check.ok) {
+        showToast(check.error);
+        return;
+      }
+
+      if (existing) {
+        existing.qty = nextQty;
+      } else {
+        state.cart.push({
+          lineKey,
+          itemId,
+          variantId: check.variantId,
+          addonIds: normalizedAddons,
+          qty: 1,
+        });
+      }
+      savePersistedState();
+      render();
+      const extrasLabel = normalizedAddons.length > 0 ? ` + ${formatAddonSummary(normalizedAddons)}` : '';
+      showToast(`Added "${check.item.name}" (${check.variantLabel})${extrasLabel} —${check.price} EGP.`);
+    }
+
+    function changeQty(lineKey, delta) {
+      const idx = state.cart.findIndex(
+        (c) => (c.lineKey || buildCartLineKey(c.itemId, c.variantId, c.addonIds)) === lineKey
+      );
+      if (idx === -1) return;
+      const entry = state.cart[idx];
+      const nextQty = entry.qty + delta;
+      if (nextQty <= 0) {
+        state.cart.splice(idx, 1);
+        savePersistedState();
+        render();
+        return;
+      }
+      const check = D2_RestaurantMenu.validateItemAvailability(
+        entry.itemId,
+        nextQty,
+        entry.variantId || 'std_single',
+        entry.addonIds || []
+      );
+      if (!check.ok) {
+        showToast(check.error);
+        return;
+      }
+      entry.qty = nextQty;
+      savePersistedState();
+      render();
+    }
+
+    function removeCartItem(lineKey) {
+      state.cart = state.cart.filter(
+        (c) => (c.lineKey || buildCartLineKey(c.itemId, c.variantId, c.addonIds)) !== lineKey
+      );
+      savePersistedState();
+      render();
+    }
+
+    function placeCodOrder(event) {
+      event.preventDefault();
+
+      if (state.isAdminLoggedIn) {
+        showToast('Administrator accounts cannot place customer orders. Please sign in as a Customer.');
+        return;
+      }
+
+      if (!state.currentCustomer) {
+        openAuthModal('customer', 'login');
+        showToast('Please sign in or register a customer account (D1) before placing a COD order.');
+        return;
+      }
+
+      const verifiedCustomer = D1_CustomerAccounts.findByEmail(state.currentCustomer.email);
+      if (!verifiedCustomer) {
+        showToast('Customer account could not be verified in D1. Please sign in again.');
+        return;
+      }
+
+      if (state.cart.length === 0) {
+        showToast('Your cart is empty. Please add at least one available item before checkout.');
+        return;
+      }
+
+      const resolvedItems = [];
+      for (const entry of state.cart) {
+        const vId = entry.variantId || 'std_single';
+        const addons = Array.isArray(entry.addonIds) ? entry.addonIds : [];
+        const check = D2_RestaurantMenu.validateItemAvailability(entry.itemId, entry.qty, vId, addons);
+        if (!check.ok) {
+          showToast(`Checkout blocked: ${check.error}`);
+          return;
+        }
+        resolvedItems.push({
+          lineKey: entry.lineKey || buildCartLineKey(check.item.id, vId, addons),
+          itemId: check.item.id,
+          name: check.item.name,
+          variantId: check.variantId,
+          variantLabel: check.variantLabel,
+          basePrice: check.basePrice,
+          variantDelta: check.variantDelta,
+          addonIds: addons,
+          addonNames: formatAddonSummary(addons),
+          price: check.price,
+          qty: entry.qty,
+        });
+      }
+
+      const form = event.target;
+      const customerName = String(form.customerName.value || '').trim();
+      const phone = String(form.phone.value || '').trim();
+      const address = String(form.address.value || '').trim();
+
+      if (!customerName || !phone || !address) {
+        showToast('Please enter recipient name, phone number, and delivery address.');
+        return;
+      }
+
+      const subtotal = resolvedItems.reduce((s, i) => s + i.price * i.qty, 0);
+      const total = subtotal + DELIVERY_FEE;
+      const orderId = 'ORD-' + Math.floor(2100 + Math.random() * 7800);
+      const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+      const newOrder = {
+        id: orderId,
+        customerId: verifiedCustomer.id,
+        customerEmail: verifiedCustomer.email,
+        isGuestOrder: false,
+        customerName,
+        phone,
+        address,
+        items: resolvedItems,
+        subtotal,
+        deliveryFee: DELIVERY_FEE,
+        total,
+        payment: 'Cash on Delivery (COD)',
+        status: 'Received',
+        kitchenDecision: 'Pending Review',
+        deliveryPartner: 'Unassigned',
+        pickupNote: '',
+        deliveryProgress: 'Order recorded in D3 — awaiting fulfillment',
+        createdAt: timestamp,
+        updatedAt: timestamp,
+      };
+
+      const savedResult = D3_Orders.recordOrder(newOrder);
+      if (!savedResult.ok) {
+        showToast(savedResult.error);
+        return;
+      }
+
+      state.cart = [];
+      state.lastPlacedOrder = newOrder;
+      state.selectedTrackOrderId = newOrder.id;
+      savePersistedState();
+      render();
+      showToast(`Order ${orderId} confirmed (Cash on Delivery: ${total} EGP).`);
+    }
+
+    function updateOrderFulfillment(orderId, patch) {
+      if (!state.isAdminLoggedIn) {
+        showToast('Only an authenticated Administrator can update order fulfillment in D3.');
+        return;
+      }
+      const res = D3_Orders.updateFulfillment(orderId, patch);
+      if (!res.ok) {
+        showToast(res.error);
+        return;
+      }
+      render();
+      showToast(`Order ${orderId} updated in D3 (${res.order.status}).`);
+    }
+
+    function applyAdminFulfillmentForm(event, orderId) {
+      event.preventDefault();
+      if (!state.isAdminLoggedIn) {
+        showToast('Administrator authentication required.');
+        return;
+      }
+      const form = event.target;
+      updateOrderFulfillment(orderId, {
+        kitchenDecision: form.kitchenDecision.value,
+        status: form.status.value,
+        deliveryPartner: form.deliveryPartner.value,
+        pickupNote: form.pickupNote.value,
+        deliveryProgress: form.deliveryProgress.value,
+      });
+    }
+
+    function submitOrderOwnershipLookup(event) {
+      event.preventDefault();
+      const inputVal = String(event.target.orderIdQuery.value || '').trim();
+      state.orderLookupQuery = inputVal;
+      state.orderLookupFeedback = null;
+
+      if (!inputVal) {
+        state.orderLookupFeedback = { type: 'error', message: 'Please enter an Order ID (e.g., ORD-2001) to look up.' };
+        render();
+        return;
+      }
+
+      const found = D3_Orders.findById(inputVal);
+      if (!found) {
+        state.orderLookupFeedback = {
+          type: 'error',
+          message: `Order "${inputVal.toUpperCase()}" was not found in D3.`,
+        };
+        render();
+        return;
+      }
+
+      const role = getCurrentRole();
+      if (role === 'admin') {
+        state.selectedTrackOrderId = found.id;
+        state.orderLookupFeedback = {
+          type: 'info',
+          message: `Showing Order ${found.id} (${found.customerName}) — latest recorded status:${found.status}.`,
+        };
+        render();
+        return;
+      }
+
+      if (role === 'customer') {
+        const email = String(state.currentCustomer.email || '').trim().toLowerCase();
+        const ownsOrder =
+          (state.currentCustomer.id && found.customerId === state.currentCustomer.id) ||
+          (found.customerEmail && String(found.customerEmail).trim().toLowerCase() === email);
+
+        if (!ownsOrder) {
+          state.orderLookupFeedback = {
+            type: 'error',
+            message: `Access denied: Order ${found.id} does not belong to your signed-in customer account.`,
+          };
+          render();
+          return;
+        }
+
+        state.selectedTrackOrderId = found.id;
+        state.orderLookupFeedback = {
+          type: 'info',
+          message: `Verified ownership for Order ${found.id} — latest recorded status: ${found.status}.`,
+        };
+        render();
+        return;
+      }
+
+      state.orderLookupFeedback = {
+        type: 'error',
+        message: 'Please sign in to your customer account to verify order ownership and check status.',
+      };
+      render();
+    }
+
+    function selectTrackOrder(orderId) {
+      const scoped = getScopedOrders();
+      if (!scoped.some((o) => o.id === orderId)) {
+        showToast('Order not accessible in your current view.');
+        return;
+      }
+      state.selectedTrackOrderId = orderId;
+      state.orderLookupFeedback = null;
+      render();
+    }
+
+    function addMenuItem(event) {
+      event.preventDefault();
+      if (!state.isAdminLoggedIn) {
+        showToast('Admin login required.');
+        return;
+      }
+      const form = event.target;
+      const result = D2_RestaurantMenu.addItem({
+        name: form.name.value,
+        category: form.category.value,
+        price: form.price.value,
+        emoji: form.emoji.value,
+        desc: form.desc.value,
+        available: form.available.value === 'true',
+      });
+      if (!result.ok) {
+        showToast(result.error);
+        return;
+      }
+      form.reset();
+      render();
+      showToast(result.message);
+    }
+
+    function toggleMenuStock(id) {
+      if (!state.isAdminLoggedIn) {
+        showToast('Admin login required.');
+        return;
+      }
+      const res = D2_RestaurantMenu.toggleAvailability(id);
+      if (!res.ok) {
+        showToast(res.error);
+        return;
+      }
+      render();
+      showToast(res.message);
+    }
+
+    function updateMenuItemPrice(event, id) {
+      event.preventDefault();
+      if (!state.isAdminLoggedIn) {
+        showToast('Admin login required.');
+        return;
+      }
+      const res = D2_RestaurantMenu.updatePrice(id, event.target.price.value);
+      if (!res.ok) {
+        showToast(res.error);
+        return;
+      }
+      render();
+      showToast(res.message);
+    }
+
+    function openReviewsModal(targetType, targetId, targetName, orderId = null) {
+      state.reviewModalContext = { targetType, targetId, targetName, orderId };
+      state.reviewDraftRating = 5;
+      renderReviewsModalBody();
+      document.getElementById('reviews-modal')?.classList.remove('hidden');
+    }
+
+    function closeReviewsModal() {
+      state.reviewModalContext = null;
+      document.getElementById('reviews-modal')?.classList.add('hidden');
+    }
+
+    function setReviewDraftRating(stars) {
+      state.reviewDraftRating = Number(stars) || 5;
+      const form = document.getElementById('review-submit-form');
+      const existingComment = form ? form.comment.value : '';
+      renderReviewsModalBody(existingComment);
+    }
+
+    function submitCustomerReview(event) {
+      event.preventDefault();
+      if (!canCustomerReview()) {
+        showToast('Only signed-in customers can submit a review.');
+        return;
+      }
+      const ctx = state.reviewModalContext;
+      if (!ctx) return;
+      const comment = String(event.target.comment.value || '').trim();
+      if (!comment) {
+        showToast('Please write a short review comment.');
+        return;
+      }
+
+      const newReview = {
+        id: 'REV-' + Math.floor(400 + Math.random() * 5900),
+        targetType: ctx.targetType,
+        targetId: ctx.targetId,
+        targetName: ctx.targetName,
+        orderId: ctx.orderId || null,
+        customerId: state.currentCustomer.id,
+        customerEmail: state.currentCustomer.email,
+        customerName: state.currentCustomer.name,
+        rating: state.reviewDraftRating,
+        comment,
+        createdAt: 'Just now',
+      };
+
+      state.reviews.unshift(newReview);
+      savePersistedState();
+      apiRequest('/reviews', {
+        method: 'POST',
+        body: JSON.stringify(newReview),
+      });
+      renderReviewsModalBody('');
+      if (state.view === 'reviews') {
+        render();
+      }
+      showToast('Thank you! Your review has been published.');
+    }
+
+    function renderReviewsModalBody(draftComment = '') {
+      const body = document.getElementById('reviews-modal-body');
+      const titleEl = document.getElementById('reviews-modal-title');
+      const ctx = state.reviewModalContext;
+      if (!body || !ctx) return;
+
+      if (titleEl) titleEl.textContent = `Reviews · ${ctx.targetName}`;
+
+      const matching = state.reviews.filter((r) => {
+        if (ctx.targetType === 'order' && ctx.orderId) {
+          return r.orderId === ctx.orderId || (r.targetType === 'order' && r.targetId === ctx.targetId);
+        }
+        return r.targetType === ctx.targetType && r.targetId === ctx.targetId;
+      });
+
+      const formSection = canCustomerReview()
+        ? `
+          <form id="review-submit-form" onsubmit="submitCustomerReview(event)" class="card-soft space-y-3" style="padding: 16px;">
+            <p style="margin: 0; font-size: 13px; font-weight: 800; color: var(--burgundy-dark);">Write a Review for ${escapeHtml(ctx.targetName)}</p>
+            <div class="flex items-center gap-1.5">
+              ${[1, 2, 3, 4, 5].map((n) => `
+                <button
+                  type="button"
+                  onclick="setReviewDraftRating(${n})"
+                  class="btn ${n <= state.reviewDraftRating ? 'btn-amber' : 'btn-secondary'}"
+                  style="padding: 5px 10px; font-size: 12px;"
+                >
+                  ${n} ★
+                </button>
+              `).join('')}
+              <span style="font-size: 12px; font-weight: 700; color: var(--muted); margin-left: 6px;">${state.reviewDraftRating} / 5</span>
+            </div>
+            <div>
+              <label class="field-label" for="review-comment">Your Review</label>
+              <textarea id="review-comment" name="comment" rows="3" required class="textarea" placeholder="Share how the dish tasted, portion size, or delivery experience...">${escapeHtml(draftComment)}</textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">Submit Review</button>
+          </form>
+        `
+        : `
+          <div class="alert-box alert-info flex items-center justify-between gap-2">
+            <span>Sign in as a Customer to write a new review.</span>
+            <button type="button" onclick="closeReviewsModal(); openAuthModal('customer', 'login');" class="btn btn-primary" style="padding: 6px 12px; font-size: 11px;">Customer Login</button>
+          </div>
+        `;
+
+      const listSection = matching.length > 0
+        ? `
+          <div class="space-y-2.5">
+            ${matching.map((r) => `
+              <div class="card-soft" style="padding: 14px;">
+                <div class="flex items-center justify-between gap-2">
+                  <span style="font-size: 12px; font-weight: 800; color: var(--ink);">${escapeHtml(r.customerName)}</span>
+                  <span style="font-size: 11px; color: var(--muted);">${escapeHtml(r.createdAt)}</span>
+                </div>
+                <div style="margin: 2px 0 6px;">${renderStars(r.rating, '12px')}</div>
+                <p style="margin: 0; font-size: 13px; color: #334155;">${escapeHtml(r.comment)}</p>
+              </div>
+            `).join('')}
+          </div>
+        `
+        : `<p style="margin: 0; font-size: 13px; color: var(--muted); text-align: center; padding: 12px 0;">No reviews recorded yet for this selection.</p>`;
+
+      body.innerHTML = formSection + listSection;
+    }
+
+    function openSupportModal(orderId = '', category = 'delayed') {
+      state.supportPrefillOrderId = orderId || '';
+      state.supportPrefillCategory = category || 'delayed';
+      renderSupportModalBody();
+      document.getElementById('support-modal')?.classList.remove('hidden');
+    }
+
+    function closeSupportModal() {
+      state.supportPrefillOrderId = '';
+      document.getElementById('support-modal')?.classList.add('hidden');
+    }
+
+    function submitSupportTicket(event) {
+      event.preventDefault();
+      const role = getCurrentRole();
+      if (role !== 'customer') {
+        showToast('Please sign in as a Customer to submit a support ticket.');
+        openAuthModal('customer', 'login');
+        return;
+      }
+      const form = event.target;
+      const orderId = String(form.orderId.value || '').trim().toUpperCase();
+      const category = String(form.category.value || 'delayed');
+      const message = String(form.message.value || '').trim();
+
+      if (!message) {
+        showToast('Please describe your issue or question.');
+        return;
+      }
+
+      if (orderId) {
+        const orderObj = D3_Orders.findById(orderId);
+        if (!orderObj) {
+          showToast(`Order "${orderId}" was not found in D3.`);
+          return;
+        }
+        const email = String(state.currentCustomer.email || '').trim().toLowerCase();
+        const ownsOrder =
+          (state.currentCustomer.id && orderObj.customerId === state.currentCustomer.id) ||
+          (orderObj.customerEmail && String(orderObj.customerEmail).trim().toLowerCase() === email);
+        if (!ownsOrder) {
+          showToast(`Order ${orderId} does not belong to your customer account.`);
+          return;
+        }
+      }
+
+      const ticket = {
+        id: 'TKT-' + Math.floor(500 + Math.random() * 4500),
+        customerId: state.currentCustomer.id,
+        customerEmail: state.currentCustomer.email,
+        customerName: state.currentCustomer.name,
+        orderId: orderId || 'General',
+        category,
+        message,
+        status: 'Open',
+        adminReply: '',
+        createdAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      };
+
+      state.supportTickets.unshift(ticket);
+      state.supportPrefillOrderId = orderId;
+      savePersistedState();
+      apiRequest('/tickets', {
+        method: 'POST',
+        body: JSON.stringify(ticket),
+      });
+      renderSupportModalBody();
+      showToast(`Support ticket ${ticket.id} created.`);
+    }
+
+    function updateSupportTicket(event, ticketId) {
+      event.preventDefault();
+      if (!state.isAdminLoggedIn) {
+        showToast('Administrator login required.');
+        return;
+      }
+      const ticket = state.supportTickets.find((t) => t.id === ticketId);
+      if (!ticket) return;
+      const form = event.target;
+      ticket.status = form.status.value;
+      ticket.adminReply = String(form.adminReply.value || '').trim();
+      savePersistedState();
+      apiRequest(`/tickets/${encodeURIComponent(ticketId)}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ status: ticket.status, adminReply: ticket.adminReply }),
+      });
+      render();
+      showToast(`Ticket ${ticketId} updated (${ticket.status}).`);
+    }
+
+    function renderSupportModalBody() {
+      const body = document.getElementById('support-modal-body');
+      if (!body) return;
+
+      const role = getCurrentRole();
+      const myOrders = role === 'customer' ? getScopedOrders() : [];
+      const myTickets = getScopedTickets();
+      const cat = state.supportPrefillCategory || 'delayed';
+
+      const categoryLabels = {
+        delayed: 'Order Delayed / Not Delivered Yet',
+        post_delivery: 'Issue After Delivery (Item / Packaging / COD)',
+        general: 'General Question',
+      };
+
+      const formHtml = role === 'customer'
+        ? `
+          <form onsubmit="submitSupportTicket(event)" class="card-soft space-y-3" style="padding: 16px;">
+            <p style="margin: 0; font-size: 13px; font-weight: 800; color: var(--burgundy-dark);">Open a Support Request</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="field-label" for="sup-order-id">Order ID (Optional)</label>
+                <input id="sup-order-id" name="orderId" type="text" class="input" value="${escapeHtml(state.supportPrefillOrderId)}" list="customer-order-ids" placeholder="e.g. ORD-2001" />
+                <datalist id="customer-order-ids">
+                  ${myOrders.map((o) => `<option value="${escapeHtml(o.id)}"></option>`).join('')}
+                </datalist>
+              </div>
+              <div>
+                <label class="field-label" for="sup-category">Issue Type</label>
+                <select id="sup-category" name="category" class="select">
+                  <option value="delayed" ${cat === 'delayed' ? 'selected' : ''}>Order Delayed / Not Delivered Yet</option>
+                  <option value="post_delivery" ${cat === 'post_delivery' ? 'selected' : ''}>Issue After Delivery</option>
+                  <option value="general" ${cat === 'general' ? 'selected' : ''}>General Question</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="field-label" for="sup-message">Details</label>
+              <textarea id="sup-message" name="message" rows="3" required class="textarea" placeholder="Tell us what happened with your order or delivery..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">Submit Support Ticket</button>
+          </form>
+        `
+        : `
+          <div class="alert-box alert-info flex items-center justify-between gap-2">
+            <span>Sign in as a Customer to open a new support ticket.</span>
+            <button type="button" onclick="closeSupportModal(); openAuthModal('customer', 'login');" class="btn btn-primary" style="padding: 6px 12px; font-size: 11px;">Customer Login</button>
+          </div>
+        `;
+
+      const ticketsHtml = myTickets.length > 0
+        ? `
+          <div class="space-y-2.5">
+            <p style="margin: 0; font-size: 12px; font-weight: 800; color: var(--ink);">Your Tickets (${myTickets.length})</p>${myTickets.map((t) => `
+              <div class="card-soft space-y-2" style="padding: 14px;">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span style="font-size: 12px; font-weight: 800; color: var(--burgundy-dark);">${escapeHtml(t.id)} · Order: ${escapeHtml(t.orderId)}</span>
+                  ${ticketStatusBadge(t.status)}
+                </div>
+                <p style="margin: 0; font-size: 11px; font-weight: 700; color: var(--muted);">${escapeHtml(categoryLabels[t.category] || t.category)} · ${escapeHtml(t.createdAt)}</p>
+                <p style="margin: 0; font-size: 13px; color: var(--ink);">${escapeHtml(t.message)}</p>
+                ${t.adminReply
+                  ? `<div style="background: #FFFFFF; border-left: 3px solid var(--burgundy); padding: 8px 12px; border-radius: 8px; font-size: 12px; color: #334155;"><strong>Support Reply:</strong> ${escapeHtml(t.adminReply)}</div>`
+                  : `<p style="margin: 0; font-size: 11px; color: var(--muted);">Awaiting support response.</p>`
+                }
+              </div>
+            `).join('')}
+          </div>
+        `
+        : `<p style="margin: 0; font-size: 12px; color: var(--muted);">No support tickets in your current view.</p>`;
+
+      body.innerHTML = formHtml + ticketsHtml;
+    }
+
+    function renderHeaderControls() {
+      const navEl = document.getElementById('header-nav');
+      const accEl = document.getElementById('header-account');
+      if (!navEl || !accEl) return;
+
+      const showTrack = canShowTrackNavTab();
+      const navItems = [
+        { id: 'home', label: 'Home Hub' },
+        { id: 'menu', label: 'Order Food' },
+        ...(showTrack ? [{ id: 'track', label: 'Track Order' }] : []),
+        { id: 'reviews', label: 'Reviews' },
+        { id: 'about', label: 'About Us' },
+        { id: 'admin', label: 'Manage Menu' },
+      ];
+
+      navEl.innerHTML = navItems
+        .map((n) => `<button type="button" onclick="setView('${n.id}')" class="nav-pill ${state.view === n.id ? 'active' : ''}">${escapeHtml(n.label)}</button>`)
+        .join('') +
+        `<button type="button" onclick="openSupportModal()" class="nav-pill">Customer Support</button>`;
+
+      const role = getCurrentRole();
+      if (role === 'admin') {
+        accEl.innerHTML = `
+          <span class="badge badge-burgundy">Administrator</span>
+          <button type="button" onclick="logoutCurrentUser()" class="btn btn-secondary" style="padding: 7px 12px; font-size: 12px;">Sign Out</button>
+        `;
+      } else if (role === 'customer') {
+        accEl.innerHTML = `
+          <span class="badge badge-in-stock">${escapeHtml(state.currentCustomer.name)}</span>
+          <button type="button" onclick="logoutCurrentUser()" class="btn btn-secondary" style="padding: 7px 12px; font-size: 12px;">Sign Out</button>
+        `;
+      } else {
+        accEl.innerHTML = `
+          <button type="button" onclick="openAuthModal('customer', 'login')" class="btn btn-outline-rose" style="padding: 7px 12px; font-size: 12px;">Login / Sign Up</button>
+        `;
+      }
+    }
+
+    function renderHomeHubView() {
+      const role = getCurrentRole();
+      const availableCount = D2_RestaurantMenu.getAll().filter((m) => m.available).length;
+      const pizzaCount = D2_RestaurantMenu.getAll().filter((m) => m.category === 'Pizza').length;
+
+      const sessionStatusBadge = role === 'admin'
+        ? '<span class="badge badge-amber">Signed In: Administrator</span>'
+        : role === 'customer'
+          ? `<span class="badge badge-in-stock">Signed In: ${escapeHtml(state.currentCustomer.name)}</span>`
+          : '<span class="badge" style="background: rgba(255,255,255,0.16); color: #FFFFFF; border-color: rgba(255,255,255,0.3);">Guest Session · Browse &amp; Customize</span>';
+
+      const heroFoodShowcaseSvg = `
+        <div class="hero-showcase-card">
+          <svg viewBox="0 0 420 260" width="100%" height="auto" role="img" aria-label="Stone-baked melted cheese pizza and crispy golden fries with dipping sauce" style="display: block; border-radius: 12px;">
+            <defs>
+              <radialGradient id="cbWarmGlow" cx="50%" cy="50%" r="55%">
+                <stop offset="0%" stop-color="#FBBF24" stop-opacity="0.32" />
+                <stop offset="100%" stop-color="#7A1C24" stop-opacity="0" />
+              </radialGradient>
+              <linearGradient id="cbCrustGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#F59E0B" />
+                <stop offset="100%" stop-color="#B45309" />
+              </linearGradient>
+              <linearGradient id="cbSauceGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#DC2626" />
+                <stop offset="100%" stop-color="#991B1B" />
+              </linearGradient>
+              <linearGradient id="cbFriesBox" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#FFFBEB" />
+                <stop offset="100%" stop-color="#FDE68A" />
+              </linearGradient>
+              <linearGradient id="cbFryStick" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#FDE047" />
+                <stop offset="65%" stop-color="#F
